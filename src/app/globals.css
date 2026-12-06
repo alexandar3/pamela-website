@@ -1,43 +1,367 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+   Pamela design tokens — dark, cool, monochrome. Every colour on the site
+   comes from here; no bright accents, at most a soft cool-blue glow.
+   ------------------------------------------------------------------------ */
 :root {
-  /* Accent stays reserved for dark surfaces (video panels, badges-on-photos,
-     the comparison chart) — it reads poorly as text/fills on the white
-     panels, so those use plain black/neutral there instead. */
-  --background: #ffffff;
-  --foreground: #0a0a0a;
-  --ink: #0a0a0a;
-  --accent: #00e0d6;
-  --accent-dim: #00a89f;
+  --ink-950: #0b0d10;
+  --ink-900: #111418;
+  --ink-850: #14171c;
+  --ink-800: #1b1f26;
+  --steel-500: #6f8299;
+  --steel-300: #a9b6c6;
+  --steel-200: #c9d2dc;
+  --silver: #e9edf2;
+  --muted: #8f99a8; /* ≥ 6:1 on --ink-950 */
+  --faint: #78828f; /* ≥ 4.5:1 on --ink-950 / --ink-900 (AA for small text) */
+  --hairline: rgba(255, 255, 255, 0.12);
+  --hairline-strong: rgba(255, 255, 255, 0.24);
+  --glass: rgba(255, 255, 255, 0.04);
+  --glass-strong: rgba(255, 255, 255, 0.07);
+  --glow: rgba(169, 182, 198, 0.22);
+
+  --background: var(--ink-950);
+  --foreground: var(--silver);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-ink: var(--ink);
-  --color-accent: var(--accent);
-  --color-accent-dim: var(--accent-dim);
+  --color-ink-950: var(--ink-950);
+  --color-ink-900: var(--ink-900);
+  --color-ink-850: var(--ink-850);
+  --color-ink-800: var(--ink-800);
+  --color-steel-500: var(--steel-500);
+  --color-steel-300: var(--steel-300);
+  --color-steel-200: var(--steel-200);
+  --color-silver: var(--silver);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
   --font-sans: var(--font-sans);
   --font-display: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --ease-out-expo: var(--ease-out-expo);
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
 }
 
-html {
-  scroll-behavior: smooth;
+::selection {
+  background: var(--steel-300);
+  color: var(--ink-950);
 }
 
-/* Hides the native scrollbar on the video carousel track while keeping it
-   scrollable by drag/swipe/wheel and the prev/next buttons. */
-.no-scrollbar {
+:focus-visible {
+  outline: 1.5px solid var(--steel-200);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---------------------------------------------------------------------------
+   Typography helpers
+   ------------------------------------------------------------------------ */
+@utility micro {
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+@utility display {
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+@utility serif-italic {
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+@utility no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+/* Frosted glass panel. */
+@utility glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+  border: 1px solid var(--hairline);
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+}
+
+/* Liquid-metal text (the "Pamela" wordmark). */
+@utility chrome-text {
+  background-image: linear-gradient(
+    100deg,
+    #8d99a8 0%,
+    #f4f7fa 18%,
+    #6f8299 34%,
+    #e9edf2 50%,
+    #7d8a9b 66%,
+    #f4f7fa 82%,
+    #8d99a8 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: chrome-shimmer 9s linear infinite;
+}
+
+@keyframes chrome-shimmer {
+  to {
+    background-position: -250% 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Chrome blob — layered conic/radial gradients, blurred, slowly rotating.
+   ------------------------------------------------------------------------ */
+@layer components {
+  /* In a layer so Tailwind utilities (absolute, w-*, opacity-*) can override. */
+  .chrome-blob {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    isolation: isolate;
+  }
+  .chrome-blob > span {
+    position: absolute;
+    inset: 0;
+    border-radius: 46% 54% 52% 48% / 52% 44% 56% 48%;
+  }
+  /* Liquid metal: overlapping soft highlights and shadows that drift as the
+     shape slowly rotates and morphs. */
+  .chrome-blob .cb-base {
+    background:
+      radial-gradient(circle at 30% 24%, #ffffff 0%, rgba(255, 255, 255, 0) 16%),
+      radial-gradient(ellipse 60% 40% at 68% 78%, rgba(233, 237, 242, 0.85) 0%, transparent 60%),
+      radial-gradient(circle at 78% 30%, #3a4452 0%, transparent 42%),
+      radial-gradient(circle at 22% 72%, #12161b 0%, transparent 48%),
+      radial-gradient(ellipse 50% 30% at 45% 48%, rgba(169, 182, 198, 0.75) 0%, transparent 70%),
+      linear-gradient(140deg, #dfe5ec 0%, #8796a9 30%, #2a313b 58%, #6f8299 80%, #c9d2dc 100%);
+    filter: blur(0.4px);
+    animation: cb-spin 40s linear infinite, cb-morph 18s ease-in-out infinite alternate;
+    box-shadow:
+      inset -30px -40px 80px rgba(11, 13, 16, 0.8),
+      inset 18px 26px 50px rgba(255, 255, 255, 0.3);
+  }
+  .chrome-blob .cb-sheen {
+    background:
+      radial-gradient(ellipse 70% 18% at 50% 30%, rgba(255, 255, 255, 0.55), transparent 70%),
+      radial-gradient(ellipse 40% 12% at 60% 70%, rgba(201, 210, 220, 0.4), transparent 70%);
+    mix-blend-mode: overlay;
+    filter: blur(10px);
+    animation: cb-spin 26s linear infinite reverse, cb-morph 14s ease-in-out infinite alternate-reverse;
+  }
+  .chrome-blob .cb-glow {
+    inset: -18%;
+    background: radial-gradient(circle, var(--glow) 0%, transparent 62%);
+    filter: blur(30px);
+    z-index: -1;
+  }
+}
+
+@keyframes cb-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes cb-morph {
+  0% {
+    border-radius: 46% 54% 52% 48% / 52% 44% 56% 48%;
+  }
+  50% {
+    border-radius: 56% 44% 42% 58% / 44% 58% 42% 56%;
+  }
+  100% {
+    border-radius: 42% 58% 60% 40% / 58% 46% 54% 42%;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Imagery grading — cool blue-grey, soft vignette.
+   ------------------------------------------------------------------------ */
+@layer components {
+.graded {
+  filter: saturate(0.42) contrast(1.06) brightness(0.9) hue-rotate(-8deg);
+  transition: filter 0.7s var(--ease-out-expo), transform 0.9s var(--ease-out-expo);
+}
+.graded-hover:hover .graded,
+.graded-hover:focus-within .graded {
+  filter: none;
+}
+.vignette {
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(11, 13, 16, 0.7) 100%),
+    linear-gradient(180deg, rgba(40, 55, 75, 0.12), rgba(11, 13, 16, 0.15));
+}
+
+}
+
+/* Subtle film grain over the whole page, painted once. */
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Swipe mockup card animation: rest → swipe right → back → swipe left. */
+@keyframes swipe-card {
+  0%, 14% { transform: translateX(0) rotate(0); opacity: 1; }
+  30% { transform: translateX(120%) rotate(14deg); opacity: 0; }
+  31% { transform: translateX(0) rotate(0) scale(0.94); opacity: 0; }
+  42%, 58% { transform: translateX(0) rotate(0) scale(1); opacity: 1; }
+  74% { transform: translateX(-120%) rotate(-14deg); opacity: 0; }
+  75% { transform: translateX(0) rotate(0) scale(0.94); opacity: 0; }
+  86%, 100% { transform: translateX(0) rotate(0) scale(1); opacity: 1; }
+}
+@keyframes swipe-stamp-like {
+  0%, 16% { opacity: 0; }
+  24%, 29% { opacity: 1; }
+  31%, 100% { opacity: 0; }
+}
+@keyframes swipe-stamp-nope {
+  0%, 60% { opacity: 0; }
+  68%, 73% { opacity: 1; }
+  75%, 100% { opacity: 0; }
+}
+.swipe-anim { animation: swipe-card 7s var(--ease-out-expo) infinite; }
+.swipe-like { animation: swipe-stamp-like 7s linear infinite; }
+.swipe-nope { animation: swipe-stamp-nope 7s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Selection handles — the italic keyword sits in a thin outline box with
+   round corner handles, drawn in like a selected element in a design tool.
+   ------------------------------------------------------------------------ */
+.sel {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.14em 0.04em;
+  margin: 0 0.04em;
+}
+.sel-box {
+  position: absolute;
+  inset: 0.08em -0.02em -0.02em;
+  width: calc(100% + 0.04em);
+  height: calc(100% - 0.06em);
+  overflow: visible;
+  pointer-events: none;
+}
+.sel-box rect {
+  fill: none;
+  stroke: var(--steel-300);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.sel-handle {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--ink-950);
+  border: 1px solid var(--steel-200);
+  transform: translate(-50%, -50%) scale(0);
+}
+.sel-play .sel-box rect {
+  animation: sel-draw 1.2s var(--ease-out-expo) forwards;
+  animation-delay: var(--sel-delay, 0s);
+}
+.sel-play .sel-handle {
+  animation: sel-pop 0.45s var(--ease-out-expo) forwards;
+  animation-delay: calc(var(--sel-delay, 0s) + 0.7s);
+}
+@keyframes sel-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sel-pop {
+  to {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* Above-the-fold line reveal in pure CSS, so it never waits for hydration
+   (keeps LCP fast). Below-the-fold reveals use Framer Motion. */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.line-up {
+  display: block;
+  animation: line-up 1.1s var(--ease-out-expo) both;
+  animation-delay: var(--d, 0s);
+}
+.fade-up {
+  animation: fade-up 1s var(--ease-out-expo) both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes line-up {
+  from {
+    transform: translateY(104%);
+    opacity: 0.2;
+  }
+}
+@keyframes fade-up {
+  from {
+    transform: translateY(14px);
+    opacity: 0.01;
+  }
+}
+
+/* Soft page transition between hub and product pages. */
+.page-enter {
+  animation: page-enter 0.6s var(--ease-out-expo) both;
+}
+@keyframes page-enter {
+  from {
+    opacity: 0.4;
+    transform: translateY(6px);
+  }
 }

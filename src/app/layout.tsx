@@ -1,50 +1,48 @@
-import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter_Tight, Instrument_Serif } from "next/font/google";
 import "./globals.css";
-import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
+import Providers from "@/components/layout/Providers";
 import { INSTAGRAM_URL, SITE_URL } from "@/lib/site-config";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
 
-const poppins = Poppins({
+// latin-ext is required for Serbian (č ć š ž đ).
+const sans = Inter_Tight({
   variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "800"],
+  subsets: ["latin", "latin-ext"],
+  weight: ["300", "400"],
 });
 
-const TITLE = "Pamela AI Virtual Tours";
+const serif = Instrument_Serif({
+  variable: "--font-serif",
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  style: "italic",
+});
+
 const DESCRIPTION =
-  "Pamela turns real estate listing photos into cinematic AI-built virtual tour videos — no camera, no film crew, no shoot to schedule.";
+  "Pamela is an AI products studio from Belgrade, building practical AI apps and tools for real businesses and everyday people.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: TITLE,
-  description: DESCRIPTION,
-  keywords: [
-    "Pamela",
-    "AI virtual tours",
-    "AI real estate video",
-    "virtual tour video",
-    "listing video",
-    "AI video production",
-  ],
-  alternates: {
-    canonical: "/",
+  title: {
+    default: "Pamela — AI products studio",
+    template: "%s · Pamela",
   },
+  description: DESCRIPTION,
   openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
-    url: SITE_URL,
     siteName: "Pamela",
     type: "website",
+    locale: "en_US",
+    alternateLocale: ["sr_RS"],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b0d10",
+  colorScheme: "dark",
 };
 
 const organizationJsonLd = {
@@ -57,21 +55,25 @@ const organizationJsonLd = {
   sameAs: [INSTAGRAM_URL],
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${poppins.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-background text-neutral-900">
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${sans.variable} ${serif.variable} h-full antialiased`}
+    >
+      <body className="grain flex min-h-full flex-col bg-background text-foreground">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
           }}
         />
-        <LanguageProvider>{children}</LanguageProvider>
+        <Providers>
+          <Header />
+          <div className="flex-1">{children}</div>
+          <Footer />
+        </Providers>
       </body>
     </html>
   );
