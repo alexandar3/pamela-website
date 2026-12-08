@@ -1,4 +1,11 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { ImageResponse } from "next/og";
+
+// The chrome wordmark, inlined so the image renders at build time (static export).
+const LOGO = `data:image/png;base64,${readFileSync(
+  path.join(process.cwd(), "public", "brand", "pamela-ai-logo.png"),
+).toString("base64")}`;
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -19,22 +26,9 @@ export function ogImage({ label, title, footer }: { label: string; title: string
           color: "#e9edf2",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <svg width="44" height="44" viewBox="0 0 32 32">
-            <circle
-              cx="16"
-              cy="16"
-              r="11"
-              fill="none"
-              stroke="#c9d2dc"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeDasharray="53.8 15.3"
-              transform="rotate(-110 16 16)"
-            />
-            <circle cx="12.2" cy="5.7" r="1.6" fill="#e9edf2" />
-          </svg>
-          <span style={{ fontSize: 34, letterSpacing: "-0.03em" }}>Pamela</span>
+        <div style={{ display: "flex" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={LOGO} width={371} height={56} alt="Pamela AI" />
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <span style={{ fontSize: 20, letterSpacing: "0.28em", textTransform: "uppercase", color: "#a9b6c6" }}>

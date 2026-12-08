@@ -50,7 +50,7 @@ const organizationJsonLd = {
   "@type": "Organization",
   name: "Pamela",
   url: SITE_URL,
-  logo: `${SITE_URL}/images/logo.svg`,
+  logo: `${SITE_URL}/brand/pamela-ai-logo.png`,
   description: DESCRIPTION,
   sameAs: [INSTAGRAM_URL],
 };

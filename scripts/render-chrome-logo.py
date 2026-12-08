@@ -15,7 +15,14 @@ Outputs (public/brand/):
   pamela-ai-chrome-stacked-transparent.png  PAMELA / AI, transparent
   pamela-ai-chrome-wide.png                 3840x2160 on a dark steel backdrop
   pamela-ai-chrome-square.png               4096x4096 on a dark steel backdrop
+Web assets used by the site:
+  public/brand/pamela-ai-logo.png           header / footer / OG wordmark (112 px tall)
+  public/brand/pamela-p-monogram.png        512x512 chrome "P", transparent
+  src/app/icon.png, src/app/apple-icon.png  favicon + home-screen icon
+
+    python scripts/render-chrome-logo.py --web-only   # skip the 4K renders
 """
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -230,8 +237,34 @@ def framed(logo: Image.Image) -> Image.Image:
     return out
 
 
+def web_assets(one: Image.Image) -> None:
+    APP = ROOT / "src" / "app"
+    h = 112
+    one.resize((round(one.width * h / one.height), h), Image.LANCZOS).save(
+        OUT / "pamela-ai-logo.png", optimize=True
+    )
+    mono = render(["P"])
+    side = 512
+    inner = int(side * 0.78)
+    s = inner / max(mono.size)
+    mono = mono.resize((round(mono.width * s), round(mono.height * s)), Image.LANCZOS)
+    sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    sq.alpha_composite(mono, ((side - mono.width) // 2, (side - mono.height) // 2))
+    sq.save(OUT / "pamela-p-monogram.png", optimize=True)
+    sq.resize((64, 64), Image.LANCZOS).save(APP / "icon.png", optimize=True)
+    # Home-screen icons shouldn't be transparent: put it on the dark steel backdrop.
+    apple = backdrop(side, side).convert("RGBA")
+    apple.alpha_composite(sq)
+    apple.convert("RGB").resize((180, 180), Image.LANCZOS).save(APP / "apple-icon.png", optimize=True)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    if "--web-only" in sys.argv:
+        big = Image.open(OUT / "pamela-ai-chrome-transparent.png")
+        web_assets(big.crop(big.getbbox()))
+        print("web assets done")
+        sys.exit()
     one = render(["PAMELA AI"])
     framed(one).save(OUT / "pamela-ai-chrome-transparent.png", optimize=True)
     place(one, 3840, 2160, 0.74).save(OUT / "pamela-ai-chrome-wide.png", optimize=True)
@@ -239,4 +272,5 @@ if __name__ == "__main__":
     stacked = render(["PAMELA", "AI"])
     framed(stacked).save(OUT / "pamela-ai-chrome-stacked-transparent.png", optimize=True)
     place(stacked, 4096, 4096, 0.7).save(OUT / "pamela-ai-chrome-square.png", optimize=True)
+    web_assets(one)
     print("done", one.size, stacked.size)

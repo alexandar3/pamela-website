@@ -1,39 +1,33 @@
+import Image from "next/image";
 import clsx from "clsx";
 
-// A single open ring with a lead dot — the Pamela mark. Monochrome steel now,
-// to sit inside the cool, dark palette.
+// Brand assets are rendered by scripts/render-chrome-logo.py.
+export const LOGO_SRC = "/brand/pamela-ai-logo.png"; // 743x112 chrome wordmark
+export const MONOGRAM_SRC = "/brand/pamela-p-monogram.png"; // 512x512 chrome "P"
+
+/** Chrome "P" monogram, for small square spots (icons, menu tiles). */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden className={className}>
-      <defs>
-        <linearGradient id="pamela-ring" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f4f7fa" />
-          <stop offset=".5" stopColor="#6f8299" />
-          <stop offset="1" stopColor="#c9d2dc" />
-        </linearGradient>
-      </defs>
-      <circle
-        cx="16"
-        cy="16"
-        r="11"
-        fill="none"
-        stroke="url(#pamela-ring)"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeDasharray="53.8 15.3"
-        transform="rotate(-110 16 16)"
-      />
-      <circle cx="12.2" cy="5.7" r="1.6" fill="#e9edf2" />
-    </svg>
+    <Image
+      src={MONOGRAM_SRC}
+      alt=""
+      width={64}
+      height={64}
+      className={clsx("object-contain", className)}
+    />
   );
 }
 
-/** Ring mark + "Pamela" wordmark with a slow liquid-chrome shimmer. */
-export default function Logo({ className }: { className?: string }) {
+/** "PAMELA AI" liquid-chrome wordmark. */
+export default function Logo({ className, priority }: { className?: string; priority?: boolean }) {
   return (
-    <span className={clsx("inline-flex items-center gap-2.5", className)}>
-      <LogoMark className="h-6 w-6 shrink-0" />
-      <span className="chrome-text text-[1.35rem] font-normal tracking-[-0.03em]">Pamela</span>
-    </span>
+    <Image
+      src={LOGO_SRC}
+      alt="Pamela AI"
+      width={743}
+      height={112}
+      priority={priority}
+      className={clsx("h-6 w-auto sm:h-7", className)}
+    />
   );
 }

@@ -148,7 +148,7 @@ export default function Header() {
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:h-[4.5rem] sm:px-8">
         <Link href="/" aria-label={t.common.homeLabel} className="rounded-md">
-          <Logo />
+          <Logo priority />
         </Link>
 
         {/* Desktop nav */}
