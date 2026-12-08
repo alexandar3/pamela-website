@@ -42,7 +42,7 @@ const en = {
     masthead: "Pamela · AI Products Studio",
     hero: {
       heading: "We build AI tools\nthat *actually* get used.",
-      sub: "Pamela is a small studio building AI apps for real businesses and everyday people. Practical tools, shipped fast, made to be used every day.",
+      sub: "Pamela is an AI studio building apps for real businesses and everyday people. Practical tools, shipped fast, made to be used every day.",
       ctaProducts: "See the products",
       ctaTalk: "Let's talk",
     },
@@ -70,7 +70,7 @@ const en = {
         },
         {
           title: "Made in Belgrade",
-          description: "A small, independent team, close to the people we build for.",
+          description: "An independent team that works directly with the people we build for.",
         },
       ],
     },
@@ -306,7 +306,7 @@ const sr: Translation = {
     masthead: "Pamela · Studio za AI proizvode",
     hero: {
       heading: "Pravimo AI alate\nkoji se *zaista* koriste.",
-      sub: "Pamela je mali studio koji pravi AI aplikacije za prave biznise i obične ljude. Praktični alati, brzo isporučeni, napravljeni za svakodnevnu upotrebu.",
+      sub: "Pamela je AI studio koji pravi aplikacije za prave biznise i obične ljude. Praktični alati, brzo isporučeni, napravljeni za svakodnevnu upotrebu.",
       ctaProducts: "Pogledaj proizvode",
       ctaTalk: "Hajde da razgovaramo",
     },
@@ -334,7 +334,7 @@ const sr: Translation = {
         },
         {
           title: "Napravljeno u Beogradu",
-          description: "Mali, nezavisan tim, blizu ljudi za koje pravimo.",
+          description: "Nezavisan tim koji radi direktno sa ljudima za koje pravimo.",
         },
       ],
     },
